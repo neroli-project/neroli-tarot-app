@@ -10,36 +10,50 @@
 <!-- ▼ ここからコピー ▼ -->
 <script>
   (function() {
-    // 1. ここに好きな合言葉（鍵）を設定してください
-    const SECRET_KEY = "Project: STELLA"; 
+    // 1. note用とBASE用、2つの合言葉（鍵）を設定（※半角英数字が安全！）
+    const VALID_KEYS = [
+      "stella_note", // ← noteの記事に載せる鍵
+      "stella_base"  // ← BASEのPDFに載せる鍵
+    ];
 
-    // 2. あなたのnote記事のURL（鍵なしでアクセスされた時の案内先）
+    // 2. それぞれの販売ページのURL（鍵なしでアクセスされた時の案内先）
     const NOTE_URL = "https://note.com/preview/n259c9a6a922d?prev_access_key=6c7cee024ca18ff041cebcbd14fde860"; 
+    const BASE_URL = "https://nerolikobeya.base.shop/"; 
 
     const STORAGE_KEY = "app_unlocked_status";
     const urlParams = new URLSearchParams(window.location.search);
     const keyParam = urlParams.get("key");
 
-    // URLに正しい鍵がついているかチェック
-    if (keyParam === SECRET_KEY) {
+    // URLについた鍵が、リストのどれかと一致するかチェック
+    if (keyParam && VALID_KEYS.includes(keyParam)) {
       // 正しければブラウザに「認証済み」を記憶させる
-      localStorage.setItem(STORAGE_KEY, SECRET_KEY);
-      // URLの末尾の「?key=...」を消してスッキリさせる（スクショ対策）
+      localStorage.setItem(STORAGE_KEY, keyParam);
+      // URLの末尾の「?key=...」を消してスッキリさせる
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
     // ブラウザに正しい鍵が記憶されているかチェック
     const savedKey = localStorage.getItem(STORAGE_KEY);
-    if (savedKey !== SECRET_KEY) {
-      // 鍵がない場合は画面を書き換えてブロックする
+    if (savedKey && VALID_KEYS.includes(savedKey)) {
+      // 【成功】鍵が正しい時だけ script.js を読み込む
+      const s = document.createElement("script");
+      s.src = "script.js";
+      document.body.appendChild(s);
+    } else {
+      // 【失敗】鍵がない場合は、noteとBASE両方の案内画面を表示する
       document.addEventListener("DOMContentLoaded", function() {
         document.body.innerHTML = `
           <div style="text-align: center; padding: 50px 20px; font-family: sans-serif; line-height: 1.6;">
-            <h2>🔒 このアプリはnote購入者専用です</h2>
-            <p>noteの有料記事内に記載されている専用リンクからアクセスしてください。</p>
-            <a href="${NOTE_URL}" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #2cb696; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
-              noteの記事ページへ戻る
-            </a>
+            <h2>🔒 このアプリは購入者専用です</h2>
+            <p>noteの有料記事、またはBASEの購入後PDFに記載された専用リンクからアクセスしてください。</p>
+            <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <a href="${NOTE_URL}" style="padding: 12px 24px; background: #2cb696; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                noteで購入・確認する
+              </a>
+              <a href="${BASE_URL}" style="padding: 12px 24px; background: #222222; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                BASEで購入・確認する
+              </a>
+            </div>
           </div>
         `;
       });
@@ -47,6 +61,7 @@
   })();
 </script>
 <!-- ▲ ここまでコピー ▲ -->
+
 
 
 <body>
@@ -81,15 +96,7 @@
 </div>
 
 
-<script>
-  // 鍵が正しい時だけ script.js を読み込む
-  if (localStorage.getItem("app_unlocked_status") === "Project: STELLA") { // ←ここも設定した鍵と同じにする
-    const s = document.createElement("script");
-    s.src = "script.js";
-    document.body.appendChild(s);
-  }
 
-</script>
 
 <!-- ▼ クレジット＆ライセンス表記（画面最下部に固定） ▼ -->
 <div style="
