@@ -1,126 +1,1108 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8" />
-  <title>タロット1枚引き</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔮 Tarot Reading | STELLA</title>
+  <!-- Google Fonts: 神秘的なセリフ体と日本語明朝体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       カラー変数 & ベース設定
+    ========================================= */
+    :root {
+      --bg-deep: #070410;
+      --bg-velvet: #150b2e;
+      --gold-primary: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-glow: rgba(212, 175, 55, 0.45);
+      --purple-accent: #6b3fa0;
+      --text-main: #f4effa;
+      --text-muted: #b8aed0;
+      --glass-bg: rgba(20, 12, 42, 0.72);
+      --glass-border: rgba(212, 175, 55, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Shippori Mincho', serif;
+      background: radial-gradient(ellipse at top, #1f1147 0%, #0d071e 55%, #05020a 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 60px;
+    }
+
+    /* 背景の星屑アニメーション */
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: 
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 80% 15%, rgba(243, 229, 171, 0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 45% 75%, rgba(212, 175, 55, 0.5) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 70% 60%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+        radial-gradient(1px 1px at 15% 85%, rgba(243, 229, 171, 0.6) 50%, transparent 100%);
+      background-size: 350px 350px;
+      animation: twinkle 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.4; transform: scale(1); }
+      100% { opacity: 0.9; transform: scale(1.03); }
+    }
+
+    /* =========================================
+       メインコンテナ
+    ========================================= */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      padding: 28px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ヘッダー装飾 */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+
+    .title {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      background: linear-gradient(135deg, #fff6d6 0%, #d4af37 50%, #aa8020 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--gold-primary);
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      height: 1px;
+      width: 60px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+    }
+
+    /* =========================================
+       ステージエリア（動画・カード・案内）
+    ========================================= */
+    .stage-frame {
+      width: 100%;
+      min-height: 320px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 24px 18px;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.6),
+        inset 0 0 25px rgba(107, 63, 160, 0.2);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    /* 四隅のゴールド装飾コーナー */
+    .stage-frame::before,
+    .stage-frame::after {
+      content: "✦";
+      position: absolute;
+      color: var(--gold-primary);
+      font-size: 14px;
+      opacity: 0.6;
+    }
+    .stage-frame::before { top: 10px; left: 12px; }
+    .stage-frame::after { bottom: 10px; right: 12px; }
+
+    /* 初期案内メッセージ */
+    .instruction {
+      text-align: center;
+      padding: 20px 10px;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .crystal-icon {
+      font-size: 42px;
+      margin-bottom: 16px;
+      display: inline-block;
+      filter: drop-shadow(0 0 12px rgba(180, 130, 255, 0.7));
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .instruction p {
+      font-size: 15.5px;
+      line-height: 2;
+      color: var(--text-main);
+      letter-spacing: 0.05em;
+    }
+
+    /* シャッフル動画 */
+    #shuffle-video {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 12px;
+      display: none;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+      border: 1px solid var(--gold-primary);
+    }
+
+    /* 動画が読み込めない時のフォールバック演出 */
+    .shuffling-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 30px 0;
+    }
+
+    .tarot-back-card {
+      width: 150px;
+      height: 240px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #24124d 0%, #110826 100%);
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 0 25px var(--gold-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: var(--gold-light);
+      animation: shuffleCard 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes shuffleCard {
+      0% { transform: rotate(-6deg) scale(0.97); }
+      100% { transform: rotate(6deg) scale(1.03); }
+    }
+
+    .shuffling-text {
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--gold-light);
+      animation: pulseText 1.2s infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* 引いたカード画像 */
+    .card-display-wrapper {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .card-img-frame {
+      position: relative;
+      padding: 6px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.6), rgba(107, 63, 160, 0.3));
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px var(--gold-glow);
+      margin-bottom: 20px;
+    }
+
+    .card-img {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* 画像欠損時の美しい代替カードデザイン */
+    .card-placeholder {
+      display: none;
+      width: 220px;
+      height: 340px;
+      border-radius: 10px;
+      background: radial-gradient(circle, #2a1758 0%, #120929 100%);
+      border: 1px solid var(--gold-primary);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: var(--gold-light);
+    }
+
+    .card-placeholder.is-reverse {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================
+       鑑定結果ボックス
+    ========================================= */
+    .result-box {
+      width: 100%;
+      text-align: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 3px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      text-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+    }
+
+    .card-title span {
+      font-size: 16px;
+      color: var(--gold-primary);
+      font-weight: 600;
+    }
+
+    .result-text {
+      font-size: 16px;
+      line-height: 1.9;
+      color: var(--text-main);
+      background: rgba(10, 5, 24, 0.5);
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }
+
+    /* =========================================
+       コントロール（テーマ選択＆ボタン）
+    ========================================= */
+    .controls {
+      width: 100%;
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .select-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .select-label {
+      font-size: 12px;
+      color: var(--gold-light);
+      letter-spacing: 0.12em;
+      padding-left: 4px;
+    }
+
+    .select-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .select-wrapper::after {
+      content: "▼";
+      font-size: 11px;
+      color: var(--gold-primary);
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(24, 14, 52, 0.85);
+      color: var(--text-main);
+      font-family: 'Shippori Mincho', serif;
+      font-size: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    select:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
+    }
+
+    /* メインボタン */
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: #160c28;
+      background: linear-gradient(135deg, #f5e3a1 0%, #d4af37 50%, #b88a1e 100%);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+      transition: transform 0.2s, box-shadow 0.3s, filter 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.55);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* もう一度引くボタン */
+    .btn-secondary {
+      margin-top: 18px;
+      padding: 11px 26px;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      background: transparent;
+      border: 1px solid var(--gold-primary);
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.18);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+
+    /* アニメーション */
+    .fade-in {
+      animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       クレジット表記（最下部固定）
+    ========================================= */
+    .footer-credit {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: 'Cinzel', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      background: rgba(7, 4, 16, 0.92);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 999;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      pointer-events: none;
+    }
+  </style>
 </head>
-
-<!-- ▼ ここからコピー ▼ -->
-<script>
-  (function() {
-    // 1. note用とBASE用、2つの合言葉（鍵）を設定（※半角英数字が安全！）
-    const VALID_KEYS = [
-      "stella_note", // ← noteの記事に載せる鍵
-      "stella_base"  // ← BASEのPDFに載せる鍵
-    ];
-
-    // 2. それぞれの販売ページのURL（鍵なしでアクセスされた時の案内先）
-    const NOTE_URL = "https://note.com/preview/n259c9a6a922d?prev_access_key=6c7cee024ca18ff041cebcbd14fde860"; 
-    const BASE_URL = "https://nerolikobeya.base.shop/"; 
-
-    const STORAGE_KEY = "app_unlocked_status";
-    const urlParams = new URLSearchParams(window.location.search);
-    const keyParam = urlParams.get("key");
-
-    // URLについた鍵が、リストのどれかと一致するかチェック
-    if (keyParam && VALID_KEYS.includes(keyParam)) {
-      // 正しければブラウザに「認証済み」を記憶させる
-      localStorage.setItem(STORAGE_KEY, keyParam);
-      // URLの末尾の「?key=...」を消してスッキリさせる
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
-    // ブラウザに正しい鍵が記憶されているかチェック
-    const savedKey = localStorage.getItem(STORAGE_KEY);
-    if (savedKey && VALID_KEYS.includes(savedKey)) {
-      // 【成功】鍵が正しい時だけ script.js を読み込む
-      const s = document.createElement("script");
-      s.src = "script.js";
-      document.body.appendChild(s);
-    } else {
-      // 【失敗】鍵がない場合は、noteとBASE両方の案内画面を表示する
-      document.addEventListener("DOMContentLoaded", function() {
-        document.body.innerHTML = `
-          <div style="text-align: center; padding: 50px 20px; font-family: sans-serif; line-height: 1.6;">
-            <h2>🔒 このアプリは購入者専用です</h2>
-            <p>noteの有料記事、またはBASEの購入後PDFに記載された専用リンクからアクセスしてください。</p>
-            <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-              <a href="${NOTE_URL}" style="padding: 12px 24px; background: #2cb696; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
-                noteで購入・確認する
-              </a>
-              <a href="${BASE_URL}" style="padding: 12px 24px; background: #222222; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
-                BASEで購入・確認する
-              </a>
-            </div>
-          </div>
-        `;
-      });
-    }
-  })();
-</script>
-<!-- ▲ ここまでコピー ▲ -->
-
-
-
 <body>
 
+  <!-- 背景の星屑 -->
+  <div class="stars-bg"></div>
 
-<div class="container">
-  <h1 class="title">🔮 Tarot Reading</h1>
+  <main class="app-wrapper">
+    <!-- ヘッダー -->
+    <header class="header">
+      <div class="subtitle">Mystic Oracle Guidance</div>
+      <h1 class="title">Tarot Reading</h1>
+      <div class="divider">✧</div>
+    </header>
 
-  <div class="card-area">
-    <video id="shuffle-video" playsinline></video>
-    <img id="card-img" class="card-img" src="" alt="card" />
-  </div>
+    <!-- メインステージ -->
+    <section class="stage-frame" id="stage-frame">
+      <!-- 1. 初期案内エリア -->
+      <div id="instruction-area" class="instruction">
+        <div class="crystal-icon">🔮</div>
+        <p>
+          占いたいテーマを選び、<br>
+          深く呼吸をして心を静めましょう。<br>
+          準備ができたらカードを引いてください。
+        </p>
+      </div>
 
-  <div id="instruction-area" class="instruction">
-    まずは占いたいテーマを選びましょう。<br>深く呼吸をしながら内容を思い浮かべ、<br>カードを引いてください。
-  </div>
+      <!-- 2. シャッフル動画エリア -->
+      <video id="shuffle-video" playsinline muted></video>
 
-  <div id="result-area" class="result" style="display: none;">
-    <h2 id="result-title"></h2>
-    <p id="result-text"></p>
-  </div>
+      <!-- 2b. 動画ファイルが無い場合のアニメーション演出 -->
+      <div id="shuffling-fallback" class="shuffling-fallback">
+        <div class="tarot-back-card">✦</div>
+        <div class="shuffling-text">SHUFFLING CARDS...</div>
+      </div>
 
-  <div class="controls">
-    <select id="category">
-      <option value="today">今日の運勢</option>
-      <option value="feelings">相手の気持ち</option>
-      <option value="advice">アドバイス</option>
-      <option value="future">未来予測</option>
-    </select>
-    <button id="draw-btn">カードを引く</button>
-  </div>
-</div>
+      <!-- 3. カード＆鑑定結果エリア -->
+      <div id="result-wrapper" class="card-display-wrapper">
+        <div class="card-img-frame">
+          <img id="card-img" class="card-img" src="" alt="タロットカード" />
+          <!-- 画像読み込みエラー時の代替カード -->
+          <div id="card-placeholder" class="card-placeholder">
+            <div style="font-size: 13px; letter-spacing: 0.2em; margin-bottom: 12px;">ARCANA</div>
+            <div id="placeholder-num" style="font-family: 'Cinzel', serif; font-size: 28px; margin-bottom: 8px;">0</div>
+            <div id="placeholder-name" style="font-size: 22px; font-weight: bold;">愚者</div>
+          </div>
+        </div>
 
+        <div id="result-area" class="result-box">
+          <div id="result-category-badge" class="result-badge">今日の運勢</div>
+          <h2 id="result-title" class="card-title"></h2>
+          <p id="result-text" class="result-text"></p>
+          <button id="redo-btn" class="btn-secondary">もう一度占う</button>
+        </div>
+      </div>
+    </section>
 
+    <!-- 操作コントロール -->
+    <section class="controls" id="controls-area">
+      <div class="select-group">
+        <label for="category" class="select-label">✦ 占うテーマを選択</label>
+        <div class="select-wrapper">
+          <select id="category">
+            <option value="today">今日の運勢</option>
+            <option value="feelings">相手の気持ち</option>
+            <option value="advice">今のあなたへのアドバイス</option>
+            <option value="future">これから訪れる未来</option>
+          </select>
+        </div>
+      </div>
+      <button id="draw-btn" class="btn-primary">カードを引く</button>
+    </section>
+  </main>
 
+  <!-- クレジット表記 -->
+  <footer class="footer-credit">
+    <span>© 2026 Project: STELLA. All Rights Reserved.</span>
+  </footer>
 
-<!-- ▼ クレジット＆ライセンス表記（画面最下部に固定） ▼ -->
-<div style="
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  font-size: 11px;
-  line-height: 1.4;
-  color: #ffeb3b;
-  background: rgba(15, 23, 42, 0.92);
-  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
-  z-index: 99999;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  box-sizing: border-box;
-  pointer-events: none;
-">
-  <span>© 2026 Project: STELLA. All Rights Reserved. </span>
-  <span style="opacity: 0.5; margin: 0 6px;">|</span>
- </div>
+  <script>
+    /**
+     * =========================================================
+     * タロットカード全22枚（大アルカナ）データ内蔵
+     * 外部JSONの読み込みエラーを防ぐため直接統合しています
+     * =========================================================
+     */
+    const CARDS_DATA = [
+      {
+        id: 0,
+        name: "愚者",
+        upright: {
+          orientation: "正位置",
+          today: "新しい流れに乗れる1日。直感が冴えるタイミング。",
+          feelings: "相手はあなたにワクワクした気持ちを持っている。",
+          advice: "怖がらずにチャレンジすると道が開ける。",
+          future: "自由な選択が未来を明るくしていく暗示。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "注意力が散りやすい日。うっかりミスに気をつけて。",
+          feelings: "相手の気持ちはまだ不安定で、掴みにくい状態。",
+          advice: "衝動で動かず、一度立ち止まると◎。",
+          future: "計画不足で迷走しやすい未来。慎重さが必要。"
+        }
+      },
+      {
+        id: 1,
+        name: "魔術師",
+        upright: {
+          orientation: "正位置",
+          today: "集中力が高まり、やりたいことが形になりやすい日。",
+          feelings: "相手はあなたに魅力を感じている。",
+          advice: "得意なことを活かして行動すると成功に近づく。",
+          future: "才能が開花し、物事が動き出す未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "やる気が出にくく停滞しやすい日。",
+          feelings: "相手は気持ちをうまく伝えられない状態。",
+          advice: "焦らず準備を整えることが大事。",
+          future: "計画倒れになりやすい暗示。基盤を固めて。"
+        }
+      },
+      {
+        id: 2,
+        name: "女教皇",
+        upright: {
+          orientation: "正位置",
+          today: "冷静さと直感が調和しやすい日。",
+          feelings: "相手は静かにあなたを気にかけている。",
+          advice: "焦らずタイミングを見極めて。",
+          future: "直感が未来を導く。良い方向に進む暗示。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "感情の波が大きくなりやすい日。",
+          feelings: "相手は迷いが多く気持ちは不安定。",
+          advice: "冷静さを取り戻すことが大切。",
+          future: "判断ミスに注意。感情任せはNG。"
+        }
+      },
+      {
+        id: 3,
+        name: "女帝",
+        upright: {
+          orientation: "正位置",
+          today: "豊かさと喜びを感じやすい日。",
+          feelings: "相手はあなたに強い好意を持っている。",
+          advice: "自分を大切にすると周りも調和する。",
+          future: "愛情と豊かさが満ちる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "疲れやすい日。無理しないで。",
+          feelings: "相手は依存的になりやすい状態。",
+          advice: "境界線を引くことが必要。",
+          future: "満たされない感覚が続く未来。改善ポイントを確認して。"
+        }
+      },
+      {
+        id: 4,
+        name: "皇帝",
+        upright: {
+          orientation: "正位置",
+          today: "落ち着いて物事に取り組める日。",
+          feelings: "相手は真剣にあなたを見ている。",
+          advice: "自信を持ってリーダーシップを取ると◎。",
+          future: "安定した未来が築かれる。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "思い通りに進まずイライラしやすい日。",
+          feelings: "相手は頑固で気持ちを見せにくい。",
+          advice: "柔軟性を意識すると状況が改善。",
+          future: "計画が崩れやすい未来。調整が必要。"
+        }
+      },
+      {
+        id: 5,
+        name: "教皇",
+        upright: {
+          orientation: "正位置",
+          today: "穏やかで良い流れの日。人との協力が吉。",
+          feelings: "相手は誠実にあなたを想っている。",
+          advice: "常識的な行動が成功を呼ぶ。",
+          future: "堅実に物事が進む未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "ルールに縛られすぎて苦しくなる日。",
+          feelings: "相手は本音を隠している。",
+          advice: "型にはまらない柔軟さが必要。",
+          future: "停滞しやすい未来。新しい視点が鍵。"
+        }
+      },
+      {
+        id: 6,
+        name: "恋人",
+        upright: {
+          orientation: "正位置",
+          today: "選択と良縁の運気が強い日。",
+          feelings: "相手はあなたに惹かれている。",
+          advice: "心の声に従うとベストな選択ができる。",
+          future: "良いパートナーシップが生まれる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "優柔不断になりやすい日。",
+          feelings: "相手は迷っているか、気持ちが揺れている。",
+          advice: "選択を急がないこと。",
+          future: "関係がこじれやすい未来。誤解に注意。"
+        }
+      },
+      {
+        id: 7,
+        name: "戦車",
+        upright: {
+          orientation: "正位置",
+          today: "勢いよく進める日。",
+          feelings: "相手は前向きに関わりたいと思っている。",
+          advice: "強気で行くと成功しやすい。",
+          future: "勝利と進展を掴む未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "空回りしやすい日。",
+          feelings: "相手は迷いや葛藤がある。",
+          advice: "方向性を見直すと良い。",
+          future: "停滞の暗示。焦りは禁物。"
+        }
+      },
+      {
+        id: 8,
+        name: "力",
+        upright: {
+          orientation: "正位置",
+          today: "心の強さが発揮される日。",
+          feelings: "相手はあなたに信頼を寄せている。",
+          advice: "優しさと粘り強さが鍵。",
+          future: "努力が実を結ぶ未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "気持ちが弱りやすい日。",
+          feelings: "相手は自信を失っている可能性。",
+          advice: "無理せず休むことも大切。",
+          future: "心が折れやすい未来。ペースを保って。"
+        }
+      },
+      {
+        id: 9,
+        name: "隠者",
+        upright: {
+          orientation: "正位置",
+          today: "集中して物事に向き合える日。",
+          feelings: "相手は慎重に距離を測っている。",
+          advice: "一人の時間を大切にすると答えが見える。",
+          future: "深い理解へと進む未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "孤独を感じやすい日。",
+          feelings: "相手は心を閉ざしているかも。",
+          advice: "周囲に頼る勇気も必要。",
+          future: "停滞の暗示。視野を広げると◎。"
+        }
+      },
+      {
+        id: 10,
+        name: "運命の輪",
+        upright: {
+          orientation: "正位置",
+          today: "運命の追い風が吹く日。",
+          feelings: "相手との流れが良くなる暗示。",
+          advice: "チャンスは今。動くべきとき。",
+          future: "大きな幸運が訪れる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "流れが滞りやすい日。",
+          feelings: "相手とのタイミングが噛み合わない。",
+          advice: "焦らず時期を待つと吉。",
+          future: "運気停滞。無理な行動はNG。"
+        }
+      },
+      {
+        id: 11,
+        name: "正義",
+        upright: {
+          orientation: "正位置",
+          today: "冷静な判断が冴える日。",
+          feelings: "相手は誠実な気持ちを持っている。",
+          advice: "公平な判断を心がけて。",
+          future: "バランスがとれた未来になる。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "判断ミスに注意。",
+          feelings: "相手は本音を隠している可能性。",
+          advice: "偏った見方をしないこと。",
+          future: "不公平な状況に悩まされる可能性。"
+        }
+      },
+      {
+        id: 12,
+        name: "吊られた男",
+        upright: {
+          orientation: "正位置",
+          today: "忍耐が必要だが、得るものがある日。",
+          feelings: "相手は考えすぎて動けない状態。",
+          advice: "視点を変えると光が見える。",
+          future: "試練を乗り越えることで成長する未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "無駄に我慢しすぎる日。",
+          feelings: "相手は停滞した感情にいる。",
+          advice: "手放す勇気が必要。",
+          future: "動けずに苦しくなる未来。改善策が必要。"
+        }
+      },
+      {
+        id: 13,
+        name: "死神",
+        upright: {
+          orientation: "正位置",
+          today: "終わりと始まりが起きやすい日。",
+          feelings: "相手は大きな心境変化を迎えている。",
+          advice: "不要なものを手放すと道が開ける。",
+          future: "新しいスタートが訪れる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "変化を拒んで停滞する日。",
+          feelings: "相手は過去に囚われている。",
+          advice: "少しずつ前に進む準備を。",
+          future: "長期停滞の暗示。変化が必要。"
+        }
+      },
+      {
+        id: 14,
+        name: "節制",
+        upright: {
+          orientation: "正位置",
+          today: "調和がとれ、心穏やかに過ごせる日。",
+          feelings: "相手はあなたとバランスの取れた関係を望んでいる。",
+          advice: "無理せず自然体でOK。",
+          future: "安定した未来が続く。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "バランスを崩しやすい日。",
+          feelings: "相手は気持ちが不安定になりがち。",
+          advice: "生活リズムを整えて。",
+          future: "不調和が続く可能性。調整が必要。"
+        }
+      },
+      {
+        id: 15,
+        name: "悪魔",
+        upright: {
+          orientation: "正位置",
+          today: "誘惑が多い日。欲に負けやすい時。",
+          feelings: "相手は強い執着を抱いている可能性。",
+          advice: "距離や境界線を意識して。",
+          future: "誘惑に巻き込まれやすい未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "束縛から解放される日。",
+          feelings: "相手は執着を手放しつつある。",
+          advice: "悪習慣を断つチャンス。",
+          future: "回復と解放の兆し。"
+        }
+      },
+      {
+        id: 16,
+        name: "塔",
+        upright: {
+          orientation: "正位置",
+          today: "予想外の出来事が起こるかも。",
+          feelings: "相手の気持ちが揺らぎやすい時期。",
+          advice: "変化を受け入れる準備を。",
+          future: "大きな変化が訪れる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "危機を回避できる日。",
+          feelings: "相手は慎重に関係を続けたいと思っている。",
+          advice: "小さな違和感を見逃さない。",
+          future: "衝撃は弱まるが、改善が必要。"
+        }
+      },
+      {
+        id: 17,
+        name: "星",
+        upright: {
+          orientation: "正位置",
+          today: "希望と癒しを感じられる日。",
+          feelings: "相手はあなたに好印象を持っている。",
+          advice: "理想を信じて進むと良い方向へ。",
+          future: "明るい未来が待っている。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "落ち込みやすい日。理想を失いがち。",
+          feelings: "相手は自信を失っている状態。",
+          advice: "小さな希望を拾い直して。",
+          future: "イメージ通りには進みにくい未来。"
+        }
+      },
+      {
+        id: 18,
+        name: "月",
+        upright: {
+          orientation: "正位置",
+          today: "不安や迷いが出やすい日。",
+          feelings: "相手は本心を隠している。",
+          advice: "直感を信じすぎず慎重に。",
+          future: "曖昧な未来。霧が晴れるのを待つ必要あり。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "不安が薄れていく日。",
+          feelings: "相手はやっと本音を見せ始める。",
+          advice: "冷静に物事を見ると◎。",
+          future: "霧が晴れて安心できる未来。"
+        }
+      },
+      {
+        id: 19,
+        name: "太陽",
+        upright: {
+          orientation: "正位置",
+          today: "明るく楽しい1日。",
+          feelings: "相手はあなたに好意しかない。",
+          advice: "堂々と行動すれば成功する。",
+          future: "幸福でポジティブな未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "気力が少し落ち気味の日。",
+          feelings: "相手は自信を欠き気味。",
+          advice: "無理に元気を出さなくてOK。",
+          future: "思ったほど成果が出にくい未来。"
+        }
+      },
+      {
+        id: 20,
+        name: "審判",
+        upright: {
+          orientation: "正位置",
+          today: "復活・再始動の運気がある日。",
+          feelings: "相手は再びあなたを意識している。",
+          advice: "過去を振り返りつつ進むと◎。",
+          future: "復縁や再起の可能性が高まる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "過去に引きずられやすい日。",
+          feelings: "相手は決断できずに悩んでいる。",
+          advice: "過去を手放すことが必要。",
+          future: "誤った判断で停滞する未来。"
+        }
+      },
+      {
+        id: 21,
+        name: "世界",
+        upright: {
+          orientation: "正位置",
+          today: "完成の運気。満足感を得られる日。",
+          feelings: "相手はあなたとの関係を肯定的に見ている。",
+          advice: "一つのことを最後までやり切ると◎。",
+          future: "成功と達成が訪れる未来。"
+        },
+        reverse: {
+          orientation: "逆位置",
+          today: "未完成感が残る日。",
+          feelings: "相手は関係の先行きに迷っている。",
+          advice: "細かいところの見直しが必要。",
+          future: "あと一歩で停滞する未来。調整して前へ。"
+        }
+      }
+    ];
 
+    // DOM要素の取得
+    const instructionArea = document.getElementById("instruction-area");
+    const shuffleVideo = document.getElementById("shuffle-video");
+    const shufflingFallback = document.getElementById("shuffling-fallback");
+    const resultWrapper = document.getElementById("result-wrapper");
+    const cardImg = document.getElementById("card-img");
+    const cardPlaceholder = document.getElementById("card-placeholder");
+    const placeholderNum = document.getElementById("placeholder-num");
+    const placeholderName = document.getElementById("placeholder-name");
+    const resultCategoryBadge = document.getElementById("result-category-badge");
+    const resultTitle = document.getElementById("result-title");
+    const resultText = document.getElementById("result-text");
+    const controlsArea = document.getElementById("controls-area");
+    const categorySelect = document.getElementById("category");
+    const drawBtn = document.getElementById("draw-btn");
+    const redoBtn = document.getElementById("redo-btn");
 
+    // カテゴリ表示名のマッピング
+    const CATEGORY_LABELS = {
+      today: "今日の運勢",
+      feelings: "相手の気持ち",
+      advice: "今のあなたへのアドバイス",
+      future: "これから訪れる未来"
+    };
+
+    let isDrawing = false;
+
+    /**
+     * カードを引くメイン処理
+     */
+    function drawCard() {
+      if (isDrawing) return;
+      isDrawing = true;
+      drawBtn.disabled = true;
+
+      // 1. 初期案内と前回の結果を隠す
+      instructionArea.style.display = "none";
+      resultWrapper.style.display = "none";
+      resultWrapper.classList.remove("fade-in");
+      controlsArea.style.display = "none";
+
+      // 2. ランダムシャッフル動画（shuffle1.mp4 ~ shuffle8.mp4）の準備
+      const videoIndex = Math.floor(Math.random() * 8) + 1;
+      shuffleVideo.src = `assets/shuffle${videoIndex}.mp4`;
+      shuffleVideo.style.display = "block";
+      shufflingFallback.style.display = "none";
+
+      let completed = false;
+      const finishShuffle = () => {
+        if (completed) return;
+        completed = true;
+        shuffleVideo.style.display = "none";
+        shufflingFallback.style.display = "none";
+        showResult();
+      };
+
+      // 動画が正常に終了したら結果表示へ
+      shuffleVideo.onended = finishShuffle;
+
+      // 動画ファイルが見つからない・再生できない場合の安全なフォールバック
+      shuffleVideo.onerror = () => {
+        shuffleVideo.style.display = "none";
+        shufflingFallback.style.display = "flex";
+        setTimeout(finishShuffle, 1800);
+      };
+
+      // 再生開始（自動再生ブロック対策付き）
+      const playPromise = shuffleVideo.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          shuffleVideo.style.display = "none";
+          shufflingFallback.style.display = "flex";
+          setTimeout(finishShuffle, 1800);
+        });
+      }
+    }
+
+    /**
+     * 抽選と結果の描画処理
+     */
+    function showResult() {
+      // ランダムでカード1枚＆正逆を決定
+      const card = CARDS_DATA[Math.floor(Math.random() * CARDS_DATA.length)];
+      const isUpright = Math.random() < 0.5;
+      const pos = isUpright ? "upright" : "reverse";
+      const orientationData = card[pos];
+
+      // 画像パスの設定（例: assets/cards/0_upright.png）
+      cardImg.style.display = "block";
+      cardPlaceholder.style.display = "none";
+      cardImg.src = `assets/cards/${card.id}_${pos}.png`;
+
+      // 万が一画像ファイルが見つからない時は美しい代替カードを表示
+      cardImg.onerror = () => {
+        cardImg.style.display = "none";
+        cardPlaceholder.style.display = "flex";
+        placeholderNum.textContent = card.id;
+        placeholderName.textContent = card.name;
+        if (!isUpright) {
+          cardPlaceholder.classList.add("is-reverse");
+        } else {
+          cardPlaceholder.classList.remove("is-reverse");
+        }
+      };
+
+      // テキスト類のセット
+      const selectedCategory = categorySelect.value;
+      resultCategoryBadge.textContent = CATEGORY_LABELS[selectedCategory] || "鑑定結果";
+      resultTitle.innerHTML = `${card.name} <span>（${orientationData.orientation}）</span>`;
+      resultText.textContent = orientationData[selectedCategory] || orientationData.today;
+
+      // 結果エリアをフェードイン表示
+      resultWrapper.style.display = "flex";
+      // リフローを強制してアニメーションを確実に発火
+      void resultWrapper.offsetWidth;
+      resultWrapper.classList.add("fade-in");
+
+      isDrawing = false;
+      drawBtn.disabled = false;
+    }
+
+    /**
+     * 初期画面に戻す処理
+     */
+    function resetReading() {
+      resultWrapper.style.display = "none";
+      resultWrapper.classList.remove("fade-in");
+      instructionArea.style.display = "block";
+      controlsArea.style.display = "flex";
+    }
+
+    // イベントリスナー登録
+    drawBtn.addEventListener("click", drawCard);
+    redoBtn.addEventListener("click", resetReading);
+  </script>
 </body>
-
-
 </html>
