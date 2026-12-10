@@ -484,6 +484,78 @@
       border-top: 1px solid rgba(212, 175, 55, 0.2);
       pointer-events: none;
     }
+
+    /* =========================================
+       購入者専用ロック画面
+    ========================================= */
+    .lock-screen {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      margin: auto;
+      padding: 40px 24px;
+      text-align: center;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(107, 63, 160, 0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    .lock-icon {
+      font-size: 40px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 12px var(--gold-glow));
+    }
+
+    .lock-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .lock-desc {
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: var(--text-main);
+      margin-bottom: 24px;
+    }
+
+    .lock-links {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .lock-btn {
+      padding: 12px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      transition: transform 0.2s, filter 0.2s;
+    }
+
+    .lock-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .lock-btn-note {
+      background: #2cb696;
+      color: #fff;
+    }
+
+    .lock-btn-base {
+      background: linear-gradient(135deg, #f5e3a1 0%, #d4af37 100%);
+      color: #160c28;
+    }
   </style>
 </head>
 <body>
@@ -491,7 +563,21 @@
   <!-- 背景の星屑 -->
   <div class="stars-bg"></div>
 
-  <main class="app-wrapper">
+  <!-- 購入者専用ロック画面 -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-icon">🔒</div>
+    <h2 class="lock-title">このアプリは購入者専用です</h2>
+    <p class="lock-desc">
+      noteの有料記事、またはBASEの購入後PDFに記載された<br>
+      専用リンク（鍵付きURL）からアクセスしてください。
+    </p>
+    <div class="lock-links">
+      <a id="note-link" href="https://note.com" class="lock-btn lock-btn-note">noteで購入・確認する</a>
+      <a id="base-link" href="https://thebase.in" class="lock-btn lock-btn-base">BASEで購入・確認する</a>
+    </div>
+  </div>
+
+  <main class="app-wrapper" id="main-app" style="display: none;">
     <!-- ヘッダー -->
     <header class="header">
       <div class="subtitle">Mystic Oracle Guidance</div>
@@ -511,8 +597,8 @@
         </p>
       </div>
 
-      <!-- 2. シャッフル動画エリア -->
-      <video id="shuffle-video" playsinline muted></video>
+      <!-- 2. シャッフル動画エリア（音声ありで再生） -->
+      <video id="shuffle-video" playsinline></video>
 
       <!-- 2b. 動画ファイルが無い場合のアニメーション演出 -->
       <div id="shuffling-fallback" class="shuffling-fallback">
@@ -564,6 +650,47 @@
   </footer>
 
   <script>
+    /**
+     * =========================================================
+     * 購入者認証（鍵チェック）システム
+     * =========================================================
+     */
+    (function() {
+      // 1. note用とBASE用、2つの合言葉（鍵）を設定（※半角英数字が安全！）
+      const VALID_KEYS = [
+        "stella_note", // ← noteの記事に載せる鍵
+        "stella_base"  // ← BASEのPDFに載せる鍵
+      ];
+
+      // 2. それぞれの販売ページのURL（鍵なしでアクセスされた時の案内先）
+      const NOTE_URL = "https://note.com"; 
+      const BASE_URL = "https://thebase.in"; 
+
+      const STORAGE_KEY = "app_unlocked_status";
+      const urlParams = new URLSearchParams(window.location.search);
+      const keyParam = urlParams.get("key");
+
+      // URLについた鍵が、リストのどれかと一致するかチェック
+      if (keyParam && VALID_KEYS.includes(keyParam)) {
+        // 正しければブラウザに「認証済み」を記憶させる
+        localStorage.setItem(STORAGE_KEY, keyParam);
+        // URLの末尾の「?key=...」を消してスッキリさせる
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      // ブラウザに正しい鍵が記憶されているかチェック
+      const savedKey = localStorage.getItem(STORAGE_KEY);
+      if (savedKey && VALID_KEYS.includes(savedKey)) {
+        // 【成功】メインアプリを表示する
+        document.getElementById("main-app").style.display = "flex";
+      } else {
+        // 【失敗】鍵がない場合は、案内画面を表示する
+        document.getElementById("note-link").href = NOTE_URL;
+        document.getElementById("base-link").href = BASE_URL;
+        document.getElementById("lock-screen").style.display = "block";
+      }
+    })();
+
     /**
      * =========================================================
      * タロットカード全22枚（大アルカナ）データ内蔵
@@ -1091,9 +1218,9 @@
     }
 
     /**
-     * 初期画面に戻す処理
+     * 初期画面（テーマ選択）へ戻る
      */
-    function resetReading() {
+    function resetView() {
       resultWrapper.style.display = "none";
       resultWrapper.classList.remove("fade-in");
       instructionArea.style.display = "block";
@@ -1102,7 +1229,7 @@
 
     // イベントリスナー登録
     drawBtn.addEventListener("click", drawCard);
-    redoBtn.addEventListener("click", resetReading);
+    redoBtn.addEventListener("click", resetView);
   </script>
 </body>
 </html>
